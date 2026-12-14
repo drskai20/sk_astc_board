@@ -401,7 +401,8 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {/* Visual Showcase Gallery */}
+        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
           {[
             {
               img: './images/coldchain-hub.jpg',
@@ -424,19 +425,19 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
           ].map((item) => (
             <div
               key={item.title}
-              className="group glass-card overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40"
+              className="group glass-card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40"
             >
-              <div className="relative h-48 w-full overflow-hidden bg-slate-950">
+              <div className="relative h-48 w-full shrink-0 overflow-hidden bg-slate-950">
                 <img
                   src={item.img}
                   alt={item.title}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <span className="absolute top-3 left-3 rounded-full border border-white/15 bg-slate-950/75 px-2.5 py-1 text-[10px] font-semibold text-cyan-300 backdrop-blur-md">
+                <span className="preserve-dark absolute top-3 left-3 rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 text-[10px] font-semibold text-cyan-300 backdrop-blur-md">
                   {item.tag}
                 </span>
               </div>
-              <div className="p-5">
+              <div className="flex flex-1 flex-col justify-between p-5">
                 <h3 className="text-base font-bold text-white">{item.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{item.desc}</p>
               </div>
@@ -446,7 +447,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
       </section>
 
       {/* Enterprise Business Tracking Pillars */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[
           {
             icon: TrendingUp,
@@ -475,13 +476,15 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
         ].map((card) => (
           <div
             key={card.title}
-            className="glass-card p-5 transition duration-200 hover:-translate-y-1 hover:border-cyan-500/35"
+            className="glass-card flex h-full flex-col justify-between p-5 transition duration-200 hover:-translate-y-1 hover:border-cyan-500/35"
           >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
-              <card.icon className="h-5 w-5" />
+            <div>
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
+                <card.icon className="h-5 w-5" />
+              </div>
+              <div className="text-[11px] font-semibold text-cyan-400 uppercase">{card.metric}</div>
+              <h3 className="mt-1 text-base font-bold text-white">{card.title}</h3>
             </div>
-            <div className="text-[11px] font-semibold text-cyan-400 uppercase">{card.metric}</div>
-            <h3 className="mt-1 text-base font-bold text-white">{card.title}</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">{card.desc}</p>
           </div>
         ))}
@@ -489,8 +492,8 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
 
       {/* $20 Premier Lifetime Membership & Gated GitHub Releases / Repo Vault */}
       <section id="downloads" className="glass-card p-6 md:p-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
+        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+          <div className="flex flex-col justify-between space-y-4 lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-200">
               <Crown className="h-3.5 w-3.5" />
               $20 Premier Lifetime • Free Gateways & WhatsApp Pay
@@ -548,7 +551,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
           </div>
 
           {/* Platform Matrix + Gated Release/Repo Actions */}
-          <div className="space-y-4 lg:col-span-7">
+          <div className="flex flex-col justify-between space-y-4 lg:col-span-7">
             <div className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
               Choose Target OS & Architecture
             </div>
@@ -600,14 +603,14 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
               <p className="mt-2.5 text-xs text-slate-400">{activeSpec.installNote}</p>
 
               {/* Gated GitHub Releases & Open-Source Repo buttons */}
-              <div className="mt-4 flex flex-wrap gap-2.5">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {isMember ? (
                   <>
                     <a
                       href={RELEASES_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn-solid-amber px-4 py-2 text-xs"
+                      className="btn-solid-amber w-full px-4 py-2.5 text-xs"
                     >
                       <Download className="h-4 w-4" />
                       GitHub Releases
@@ -617,7 +620,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                       href={REPO_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn-solid-cyan px-4 py-2 text-xs"
+                      className="btn-solid-cyan w-full px-4 py-2.5 text-xs"
                     >
                       Open-Source Repo
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -625,16 +628,16 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onLaunchApp('overview')}
-                      className="btn-glass-sm"
+                      className="btn-glass-sm w-full py-2.5"
                     >
-                      Open All 6 Apps
+                      Open All Apps
                     </button>
                     <button
                       type="button"
                       onClick={onResetMembership}
-                      className="btn-glass-sm text-slate-400"
+                      className="btn-glass-sm w-full py-2.5 text-slate-400 sm:col-span-2 lg:col-span-3"
                     >
-                      Lock (Preview Free)
+                      Switch to Free Live Preview
                     </button>
                   </>
                 ) : (
@@ -642,15 +645,15 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowLicenseModal(true)}
-                      className="btn-solid-amber px-4 py-2 text-xs"
+                      className="btn-solid-amber w-full px-4 py-2.5 text-xs"
                     >
                       <KeyRound className="h-4 w-4" />
-                      Buy $20 Lifetime (Free Gateway)
+                      Buy $20 Lifetime
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowLicenseModal(true)}
-                      className="btn-glass-sm border-amber-400/30 text-amber-200"
+                      className="btn-glass-sm w-full border-amber-400/30 py-2.5 text-amber-200"
                     >
                       <Lock className="h-3.5 w-3.5" />
                       GitHub Releases ($20)
@@ -658,7 +661,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowLicenseModal(true)}
-                      className="btn-glass-sm border-amber-400/30 text-amber-200"
+                      className="btn-glass-sm w-full border-amber-400/30 py-2.5 text-amber-200"
                     >
                       <Lock className="h-3.5 w-3.5" />
                       Open-Source Repo ($20)

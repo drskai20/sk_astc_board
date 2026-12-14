@@ -4,6 +4,11 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  html.theme-bright {
+    color-scheme: light;
   }
 
   body {
@@ -31,6 +36,110 @@
   .glass-card {
     @apply rounded-2xl border border-white/10 bg-slate-900/65 shadow-xl shadow-black/30 backdrop-blur-xl;
   }
+}
+
+/* White Bright Mode Theme Overrides */
+html.theme-bright body,
+html.theme-bright .min-h-screen.bg-slate-950 {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html.theme-bright header,
+html.theme-bright footer {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.theme-bright .glass-card {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.theme-bright section.bg-gradient-to-br,
+html.theme-bright .bg-slate-900\/70,
+html.theme-bright .bg-slate-900\/60,
+html.theme-bright .bg-slate-900\/80,
+html.theme-bright .bg-slate-900,
+html.theme-bright .bg-slate-950\/85,
+html.theme-bright .bg-slate-950\/80,
+html.theme-bright .bg-slate-950\/75,
+html.theme-bright .bg-slate-950\/70,
+html.theme-bright .bg-slate-950\/65,
+html.theme-bright .bg-slate-950\/60,
+html.theme-bright .bg-slate-950 {
+  background-image: none !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.theme-bright .preserve-dark,
+html.theme-bright .preserve-dark * {
+  color: #f8fafc;
+}
+
+html.theme-bright .preserve-dark {
+  background-color: #020617 !important;
+  border-color: rgba(34, 211, 238, 0.35) !important;
+}
+
+html.theme-bright .text-white {
+  color: #0f172a !important;
+}
+
+html.theme-bright .text-slate-100,
+html.theme-bright .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.theme-bright .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.theme-bright .text-slate-400,
+html.theme-bright .text-slate-500 {
+  color: #475569 !important;
+}
+
+html.theme-bright .text-cyan-300,
+html.theme-bright .text-cyan-400 {
+  color: #0284c7 !important;
+}
+
+html.theme-bright .text-emerald-300,
+html.theme-bright .text-emerald-400 {
+  color: #059669 !important;
+}
+
+html.theme-bright .text-amber-200,
+html.theme-bright .text-amber-300 {
+  color: #b45309 !important;
+}
+
+html.theme-bright .btn-solid-cyan,
+html.theme-bright .btn-solid-amber {
+  color: #020617 !important;
+}
+
+html.theme-bright .btn-glass,
+html.theme-bright .btn-glass-sm {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.theme-bright .btn-glass:hover,
+html.theme-bright .btn-glass-sm:hover {
+  background-color: rgba(2, 132, 199, 0.1) !important;
+  border-color: #0284c7 !important;
+}
+
+html.theme-bright input,
+html.theme-bright select {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
 }
 
 ::-webkit-scrollbar {

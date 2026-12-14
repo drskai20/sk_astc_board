@@ -150,10 +150,10 @@ export const StoreFleetView: React.FC<StoreFleetViewProps> = ({
       </div>
 
       {/* Register Device Form + Threshold Modal */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
         <form
           onSubmit={handleAddDevice}
-          className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
+          className="flex flex-col justify-between space-y-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Plus className="h-4 w-4 text-cyan-400" />

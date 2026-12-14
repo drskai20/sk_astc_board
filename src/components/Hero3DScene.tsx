@@ -284,7 +284,7 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({
   const activeDevice = devices.find((d) => d.id === selectedDeviceId) ?? devices[0];
 
   return (
-    <div className="relative h-[320px] w-full overflow-hidden rounded-2xl border border-cyan-500/25 bg-slate-950/85 shadow-2xl shadow-cyan-500/10 sm:h-[360px]">
+    <div className="preserve-dark relative h-[320px] w-full overflow-hidden rounded-2xl border border-cyan-500/25 bg-slate-950/85 shadow-2xl shadow-cyan-500/10 sm:h-[360px]">
       <canvas ref={canvasRef} className="h-full w-full cursor-pointer" />
       <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-white/10 bg-slate-950/75 px-2.5 py-1 text-[11px] font-medium text-cyan-300 backdrop-blur-md">
         3D Digital Twin • Orbit or click any node to control

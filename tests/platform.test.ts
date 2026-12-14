@@ -11,6 +11,11 @@ import {
   getDefaultThresholds,
 } from '../src/shared/anomaly.js';
 import { SEED_USERS } from '../src/shared/seedData.js';
+import {
+  answerWithControlAgent,
+  computeCrmAnalytics,
+  loadCrmState,
+} from '../src/services/crmStore.js';
 
 describe('Anomaly & Rule Engine', () => {
   it('computes nominal vs excursion anomaly scores accurately', () => {
@@ -50,6 +55,19 @@ describe('JWT Auth', () => {
     expect(decoded?.email).toBe(SEED_USERS[0].email);
     expect(decoded?.role).toBe('admin');
     expect(verifyJwt(`${token}tampered`)).toBeNull();
+  });
+});
+
+describe('Customer CRM & Control Agent', () => {
+  it('computes CRM analytics and answers customer queries accurately', () => {
+    const state = loadCrmState();
+    const analytics = computeCrmAnalytics(state);
+    expect(analytics.totalCustomers).toBeGreaterThanOrEqual(4);
+    expect(analytics.slaCompliance).toBeGreaterThan(90);
+
+    const reply = answerWithControlAgent('STR-TOR-001');
+    expect(reply).toContain('Elena Rostova');
+    expect(reply).toContain('FreshMart Ontario Group');
   });
 });
 

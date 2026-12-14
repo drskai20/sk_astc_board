@@ -14,7 +14,14 @@ import {
 import type { DashboardSnapshot } from '../shared/types';
 import { calculateAnomalyScore } from '../shared/anomaly';
 
-export type AppTab = 'overview' | 'stores' | 'telemetry' | 'alerts' | 'work-orders' | 'compliance';
+export type AppTab =
+  | 'overview'
+  | 'stores'
+  | 'telemetry'
+  | 'alerts'
+  | 'work-orders'
+  | 'compliance'
+  | 'crm';
 
 interface OverviewPortalViewProps {
   snapshot: DashboardSnapshot;
@@ -140,8 +147,8 @@ export const OverviewPortalView: React.FC<OverviewPortalViewProps> = ({
       </section>
 
       {/* Live Store Matrix & Active Incident Feed */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
+      <section className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+        <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-white">Live Store & Unit Telemetry</h2>
             <button

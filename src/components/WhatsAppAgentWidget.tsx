@@ -5,6 +5,7 @@ import {
   loadOrders,
   type LifetimeMembershipState,
 } from '../services/membership';
+import { answerWithControlAgent } from '../services/crmStore';
 
 interface WhatsAppAgentWidgetProps {
   membership: LifetimeMembershipState;
@@ -19,10 +20,10 @@ interface ChatMessage {
 }
 
 const QUICK_PROMPTS = [
-  'How do I pay $20 via WhatsApp or free gateway?',
+  'Open customer inconveniences?',
+  'Check customer STR-TOR-001',
   'Track my $20 lifetime order',
-  'Supported OS: Apple Silicon, Windows, Android, iOS?',
-  'What is free vs $20 Premier Lifetime?',
+  'WhatsApp Pay & free gateways?',
 ];
 
 function generateAgentReply(query: string, membership: LifetimeMembershipState): string {
@@ -55,15 +56,7 @@ function generateAgentReply(query: string, membership: LifetimeMembershipState):
     return 'The $20 Lifetime Pack unlocks native Electron builds for macOS Apple Silicon (M1–M4 arm64 DMG), Windows (x64/arm64 .exe), Linux (AppImage/.deb), plus Capacitor mobile builds for Android (APK) and iOS/iPadOS Apple Silicon.';
   }
 
-  if (q.includes('free') || q.includes('difference') || q.includes('unlock')) {
-    return 'Free one-time visitors can explore the 3D Website and Live Telemetry View. $20 Premier Lifetime unlocks all 6 apps (Portal, Fleet, Live, Alerts, Work Orders, Compliance), GitHub Releases, and the Open-Source Repo.';
-  }
-
-  return `Thanks for reaching out! ${
-    membership.isLifetimeMember
-      ? `Your Premier Lifetime license (${membership.licenseKey}) is active.`
-      : 'You can test Live Telemetry free or click "Open $20 Checkout" to pay via WhatsApp Pay / Free Gateway.'
-  } You can also click "Send on WhatsApp" below for direct human support.`;
+  return answerWithControlAgent(query);
 }
 
 export const WhatsAppAgentWidget: React.FC<WhatsAppAgentWidgetProps> = ({
