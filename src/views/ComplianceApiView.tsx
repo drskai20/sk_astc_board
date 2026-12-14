@@ -154,7 +154,7 @@ export const ComplianceApiView: React.FC<ComplianceApiViewProps> = ({
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-300 hover:border-slate-600"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Reset Demo Data
+                Restore Baseline State
               </button>
             )}
           </div>

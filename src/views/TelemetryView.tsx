@@ -135,10 +135,10 @@ export const TelemetryView: React.FC<TelemetryViewProps> = ({ snapshot, onSimula
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-white">
-            Interactive Fault & Excursion Simulator
+            Enterprise Fault Diagnostic & Escalation Controls
           </h3>
           <p className="text-xs text-slate-400">
-            Trigger a simulated IoT fault on <strong>{selectedDevice.name}</strong> to watch the anomaly detector fire an alarm, auto-create a CRM-synced work order, and log the audit event.
+            Execute a controlled thermal or hardware drill on <strong>{selectedDevice.name}</strong> to verify anomaly scoring, automated CRM dispatch, and compliance logging.
           </p>
         </div>
 

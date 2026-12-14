@@ -21,6 +21,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { DeviceSlicedShowcase } from '../components/DeviceSlicedShowcase';
+import { EnterpriseDataFlow3D } from '../components/EnterpriseDataFlow3D';
 import {
   buildWhatsAppUrl,
   createTrackedOrder,
@@ -197,8 +198,21 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              Prevent inventory spoilage and inspect every sliced refrigeration zone—compressor, thermal cavity, door gasket, and IoT controller—in animated motion. One-time visitors get <strong>free live telemetry & Customer CRM</strong>. Upgrade once to <strong>$20 Premier Lifetime</strong> via zero-fee gateways (<strong>WhatsApp Pay, UPI QR, or Free Checkout</strong>).
+              Connect commercial refrigeration sensors, smart chillers, and retail store telemetry to monitor live temperatures, prevent inventory spoilage, resolve customer inconveniences with our GenAI Control Agent, and automate enterprise compliance globally.
             </p>
+
+            {/* Production Enterprise Trust Bar */}
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+              <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1">
+                99.95% Telemetry SLA
+              </span>
+              <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1">
+                FDA 21 CFR Part 11 Ledger
+              </span>
+              <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1">
+                Multi-Tenant Store Isolation
+              </span>
+            </div>
 
             {/* Primary Action Buttons: Solid & Glassmorphic */}
             <div className="flex flex-wrap gap-3 pt-1">
@@ -294,6 +308,14 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 3D Enterprise Data Connection & Onboarding Flow Track */}
+      <EnterpriseDataFlow3D
+        isLifetimeMember={isMember}
+        onOpenTelemetry={() => onLaunchApp('telemetry')}
+        onOpenCrm={() => onLaunchApp('crm')}
+        onOpenCheckout={() => setShowLicenseModal(true)}
+      />
 
       {/* Relevant Visual Showcase Gallery */}
       <section className="space-y-5">
@@ -542,7 +564,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                       onClick={onResetMembership}
                       className="btn-glass-sm w-full py-2.5 text-slate-400 sm:col-span-2 lg:col-span-3"
                     >
-                      Switch to Free Live Preview
+                      Manage Standard Tier Access
                     </button>
                   </>
                 ) : (

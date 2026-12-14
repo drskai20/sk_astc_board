@@ -260,7 +260,7 @@ export const DeviceSlicedShowcase: React.FC<DeviceSlicedShowcaseProps> = ({
             className="btn-glass-sm"
           >
             <DoorOpen className="h-3.5 w-3.5 text-sky-300" />
-            {device.doorOpen ? 'Close Door' : 'Test Door'}
+            {device.doorOpen ? 'Close Door Seal' : 'Door Seal Diagnostic'}
           </button>
           <button
             type="button"
@@ -268,7 +268,7 @@ export const DeviceSlicedShowcase: React.FC<DeviceSlicedShowcaseProps> = ({
             className="btn-glass-sm"
           >
             <Power className="h-3.5 w-3.5 text-emerald-300" />
-            {device.status === 'active' ? 'Stop Unit' : 'Start Unit'}
+            {device.status === 'active' ? 'Standby Compressor' : 'Engage Compressor'}
           </button>
           <button
             type="button"
@@ -276,7 +276,7 @@ export const DeviceSlicedShowcase: React.FC<DeviceSlicedShowcaseProps> = ({
             className="btn-glass-sm border-rose-400/30 text-rose-200"
           >
             <Flame className="h-3.5 w-3.5 text-rose-400" />
-            Spike Test
+            Excursion Drill
           </button>
           <button
             type="button"
@@ -284,7 +284,7 @@ export const DeviceSlicedShowcase: React.FC<DeviceSlicedShowcaseProps> = ({
             className="btn-glass-sm border-emerald-400/30 text-emerald-200"
           >
             <RotateCcw className="h-3.5 w-3.5 text-emerald-400" />
-            Stabilize
+            Restore Nominal
           </button>
         </div>
       </div>

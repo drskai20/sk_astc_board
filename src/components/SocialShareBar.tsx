@@ -123,11 +123,11 @@ export const SocialShareBar: React.FC = () => {
       <button
         type="button"
         onClick={handleCopy}
-        title="Copy Live Website Link"
-        className="btn-glass-sm h-9 px-3"
+        title={copied ? 'Link Copied' : 'Copy Website Link'}
+        aria-label={copied ? 'Link Copied' : 'Copy Website Link'}
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-300 backdrop-blur-md transition duration-150 hover:-translate-y-0.5 hover:border-cyan-400/60 hover:text-cyan-400"
       >
-        {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-        <span>{copied ? 'Copied' : 'Copy Link'}</span>
+        {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
       </button>
     </div>
   );
