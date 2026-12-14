@@ -29,9 +29,13 @@ Follow these steps in order to fork, configure, deploy, and release the entire p
    - Open your repository on GitHub: **Settings -> Pages** (`https://github.com/drskai20/sk_astc_board/settings/pages`).
    - Under **Build and deployment -> Source**, select **GitHub Actions**.
 
-3. **(Optional) Configure Your \$20 Lifetime Checkout Link**
-   - In **Settings -> Secrets and variables -> Actions -> Variables**, add `VITE_CHECKOUT_URL` pointing to your Stripe Payment Link, Polar.sh, or GitHub Sponsors checkout page for the \$20 lifetime download bundle.
-   - Update `.github/workflows/deploy-pages.yml` if you want to inject `VITE_CHECKOUT_URL` at build time.
+3. **Configure Your Free-Gateway Payments & WhatsApp Agent (Zero Monthly Fees)**
+   - In GitHub **Settings -> Secrets and variables -> Actions -> Variables**, optionally add:
+     - `VITE_WHATSAPP_NUMBER` — Your WhatsApp Business/Support number with country code (digits only, e.g. `14165550199`) for the embedded **WhatsApp Support & Order Tracking Agent** and **WhatsApp Pay** confirmations.
+     - `VITE_UPI_ID` — Your zero-fee UPI ID (for instant UPI / QR payment).
+     - `VITE_CHECKOUT_URL` — Free hosted \$20 lifetime checkout link (Polar.sh, GitHub Sponsors, or Stripe Payment Link).
+     - `VITE_PAYPAL_ME_URL` — Optional PayPal.Me \$20 link.
+   - `.github/workflows/deploy-pages.yml` automatically passes all four variables into the Vite build.
 
 4. **Deploy Website & PWA Automatically on Push**
    ```bash

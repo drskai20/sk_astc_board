@@ -29,6 +29,7 @@ import { PremierWebsiteView } from './views/PremierWebsiteView';
 import { StoreFleetView } from './views/StoreFleetView';
 import { TelemetryView } from './views/TelemetryView';
 import { WorkOrdersView } from './views/WorkOrdersView';
+import { WhatsAppAgentWidget } from './components/WhatsAppAgentWidget';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -126,8 +127,16 @@ export const App: React.FC = () => {
     setActiveTab(item.id);
   };
 
-  const handleActivateLifetime = (email: string, key?: string) => {
-    const next = activateLifetimeMembership(email, key);
+  const handleActivateLifetime = (
+    email: string,
+    options?: {
+      key?: string;
+      orderId?: string;
+      paymentMethod?: 'whatsapp_pay' | 'upi_qr' | 'free_gateway';
+      transactionRef?: string;
+    },
+  ) => {
+    const next = activateLifetimeMembership(email, options);
     setMembership(next);
   };
 
@@ -420,6 +429,15 @@ export const App: React.FC = () => {
           })}
         </nav>
       )}
+
+      {/* Hosted WhatsApp Support & Payment Tracking Agent */}
+      <WhatsAppAgentWidget
+        membership={membership}
+        onOpenCheckout={() => {
+          setSurface('website');
+          setOpenUpgradeModalSignal((n) => n + 1);
+        }}
+      />
     </div>
   );
 };

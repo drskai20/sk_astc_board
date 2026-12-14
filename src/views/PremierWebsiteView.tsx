@@ -3,6 +3,7 @@ import {
   Activity,
   Award,
   Check,
+  CheckCircle2,
   Cpu,
   Crown,
   DoorOpen,
@@ -12,19 +13,29 @@ import {
   KeyRound,
   Laptop,
   Lock,
+  MessageCircle,
   Minus,
   Monitor,
   Plus,
   Power,
+  QrCode,
   RotateCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
   TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { Hero3DScene } from '../components/Hero3DScene';
 import { calculateAnomalyScore } from '../shared/anomaly';
-import type { LifetimeMembershipState } from '../services/membership';
+import {
+  buildWhatsAppUrl,
+  createTrackedOrder,
+  loadOrders,
+  type LifetimeMembershipState,
+  type LifetimeOrderRecord,
+  type PaymentMethod,
+} from '../services/membership';
 import type { DashboardSnapshot } from '../shared/types';
 import type { AppTab } from './OverviewPortalView';
 
@@ -32,7 +43,15 @@ interface PremierWebsiteViewProps {
   snapshot: DashboardSnapshot;
   membership: LifetimeMembershipState;
   openModalSignal: number;
-  onActivateLifetime: (email: string, key?: string) => void;
+  onActivateLifetime: (
+    email: string,
+    options?: {
+      key?: string;
+      orderId?: string;
+      paymentMethod?: PaymentMethod;
+      transactionRef?: string;
+    },
+  ) => void;
   onResetMembership: () => void;
   onLaunchApp: (tab?: AppTab) => void;
   onInstallPwa: (() => Promise<void>) | null;
@@ -109,6 +128,8 @@ const PLATFORMS: PlatformSpec[] = [
 const REPO_URL = 'https://github.com/drskai20/sk_astc_board';
 const RELEASES_URL = 'https://github.com/drskai20/sk_astc_board/releases';
 const CHECKOUT_URL = import.meta.env.VITE_CHECKOUT_URL || '';
+const UPI_ID = import.meta.env.VITE_UPI_ID || 'skastcboard@upi';
+const PAYPAL_ME_URL = import.meta.env.VITE_PAYPAL_ME_URL || '';
 
 export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
   snapshot,
@@ -123,7 +144,10 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
 }) => {
   const [selectedDeviceId, setSelectedDeviceId] = useState<number>(snapshot.devices[0]?.id ?? 101);
   const [selectedPlatform, setSelectedPlatform] = useState<TargetPlatformId>('macos-arm64');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('whatsapp_pay');
   const [licenseEmail, setLicenseEmail] = useState('');
+  const [txRef, setTxRef] = useState('');
+  const [activeOrder, setActiveOrder] = useState<LifetimeOrderRecord | null>(() => loadOrders()[0] ?? null);
   const [showLicenseModal, setShowLicenseModal] = useState(false);
 
   useEffect(() => {
@@ -146,10 +170,27 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
 
   const isMember = membership.isLifetimeMember;
 
-  const handleCompleteLifetimePurchase = (e: React.FormEvent) => {
+  const handleCreateTrackedOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    onActivateLifetime(licenseEmail);
+    const created = createTrackedOrder(licenseEmail, activeSpec.name, paymentMethod, txRef);
+    setActiveOrder(created);
   };
+
+  const handleConfirmAndUnlock = () => {
+    const emailToUse = activeOrder?.email || licenseEmail || 'member@sk-astc.io';
+    onActivateLifetime(emailToUse, {
+      orderId: activeOrder?.orderId,
+      paymentMethod,
+      transactionRef: txRef || activeOrder?.transactionRef,
+    });
+    setActiveOrder(loadOrders()[0] ?? null);
+  };
+
+  const whatsappPaymentMessage = activeOrder
+    ? `SK ASTC Board $20 Lifetime Order | Order ID: ${activeOrder.orderId} | Email: ${activeOrder.email} | Platform: ${activeOrder.platform} | Method: ${activeOrder.paymentMethod} | TxRef: ${txRef || activeOrder.transactionRef}. Please verify and track my Lifetime Pack.`
+    : `SK ASTC Board $20 Lifetime Inquiry | Platform: ${activeSpec.name} | Email: ${licenseEmail || 'Not entered yet'} | Method: ${paymentMethod}`;
+
+  const upiDeepLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent('SK ASTC Board Lifetime')}&am=20&cu=USD&tn=${encodeURIComponent(activeOrder?.orderId || 'SKASTC-LIFE20')}`;
 
   return (
     <div className="space-y-12 pb-10">
@@ -159,7 +200,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
           <div className="space-y-5 lg:col-span-6">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 text-xs font-medium text-cyan-300 backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" />
-              3D Cold-Chain Device Control • Free Live Viewing • $20 Premier Lifetime
+              3D Cold-Chain Control • Free Live View • $20 Lifetime + WhatsApp Pay
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
@@ -170,7 +211,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              Prevent inventory spoilage, protect cold-chain margins, and track real-time thermal equipment in 3D. One-time visitors get <strong>free live telemetry access</strong>. Upgrade once to <strong>$20 Premier Lifetime</strong> to unlock all 6 apps, GitHub Releases, source repository, and native macOS Apple Silicon, Windows, Linux, Android & iOS builds.
+              Prevent inventory spoilage, protect cold-chain margins, and track real-time thermal equipment in 3D. One-time visitors get <strong>free live telemetry access</strong>. Upgrade once to <strong>$20 Premier Lifetime</strong> via zero-fee gateways (<strong>WhatsApp Pay, UPI QR, or Free Hosted Checkout</strong>) with instant payment tracking & live WhatsApp support inside this website.
             </p>
 
             {/* Primary Action Buttons: Solid & Glassmorphic */}
@@ -200,7 +241,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                   className="btn-solid-amber"
                 >
                   <Crown className="h-4 w-4" />
-                  Buy $20 Lifetime Member
+                  Buy $20 Lifetime (Free Gateway)
                 </button>
               )}
 
@@ -231,7 +272,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                   {isMember ? 'UNLOCKED' : '$20 ONCE'}
                 </div>
                 <div className="text-slate-400">
-                  {isMember ? 'Premier Lifetime' : 'Full Suite + Repo'}
+                  {isMember ? 'Premier Lifetime' : 'WhatsApp & Free Pay'}
                 </div>
               </div>
             </div>
@@ -452,15 +493,14 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
           <div className="space-y-4 lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-200">
               <Crown className="h-3.5 w-3.5" />
-              $20 Premier Lifetime Membership
+              $20 Premier Lifetime • Free Gateways & WhatsApp Pay
             </div>
             <h2 className="text-2xl font-bold text-white">
               One-Time Visitor: Live Only.{' '}
               <span className="text-amber-300">$20 Lifetime: Everything Open.</span>
             </h2>
             <p className="text-sm text-slate-300">
-              Browse the 3D website and monitor Live Telemetry free. Purchasing the{' '}
-              <strong className="text-amber-300">$20 Premier Lifetime</strong> pass unlocks all 6 unified apps, multi-OS binary downloads, <strong>GitHub Releases</strong>, and the <strong>Open-Source Repo</strong>.
+              Pay once via <strong>WhatsApp Pay</strong>, <strong>Zero-Fee UPI QR</strong>, or <strong>Free Hosted Checkout</strong> with real-time order tracking. Unlocks all 6 apps, multi-OS installers, <strong>GitHub Releases</strong>, and the <strong>Open-Source Repo</strong>.
             </p>
 
             {/* Tier Comparison */}
@@ -492,11 +532,11 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                 <ul className="mt-2 space-y-1.5 text-slate-200">
                   <li className="flex items-center gap-2">
                     <Check className="h-3.5 w-3.5 text-amber-300" />
-                    Unlocks all 6 apps (Portal, Fleet, Live, Alerts, Orders, Audit)
+                    Free-gateway payment + WhatsApp receipt & order tracking
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-3.5 w-3.5 text-amber-300" />
-                    Opens GitHub Releases & Open-Source Repo access
+                    Opens GitHub Releases, Open-Source Repo & all 6 apps
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-3.5 w-3.5 text-amber-300" />
@@ -605,7 +645,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                       className="btn-solid-amber px-4 py-2 text-xs"
                     >
                       <KeyRound className="h-4 w-4" />
-                      Buy $20 Lifetime Member
+                      Buy $20 Lifetime (Free Gateway)
                     </button>
                     <button
                       type="button"
@@ -626,23 +666,45 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                   </>
                 )}
               </div>
+
+              {/* Latest Order Tracking Strip */}
+              {activeOrder && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-950/15 px-3.5 py-2.5 text-xs">
+                  <div>
+                    <span className="font-semibold text-emerald-300">Order Tracking:</span>{' '}
+                    <span className="font-mono text-white">{activeOrder.orderId}</span> •{' '}
+                    <span className="capitalize text-slate-300">
+                      {activeOrder.status.replaceAll('_', ' ')}
+                    </span>
+                  </div>
+                  <a
+                    href={buildWhatsAppUrl(whatsappPaymentMessage)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-emerald-300 hover:underline"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Track on WhatsApp
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* $20 Premier Lifetime Purchase & Unlock Modal */}
+      {/* $20 Free-Gateway Checkout, WhatsApp Pay & Order Tracking Modal */}
       {showLicenseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md">
-          <div className="glass-card w-full max-w-lg space-y-4 p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/85 p-4 backdrop-blur-md">
+          <div className="glass-card my-auto w-full max-w-xl space-y-4 p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 uppercase">
                   <Crown className="h-3.5 w-3.5" />
-                  $20 Premier Lifetime Membership
+                  $20 Premier Lifetime • Free-Gateway & WhatsApp Payment
                 </div>
                 <h3 className="mt-1 text-lg font-bold text-white">
-                  Unlock All Apps, GitHub Releases & Source Repo
+                  Zero-Fee Checkout & Order Tracking
                 </h3>
                 <div className="font-mono text-xs text-cyan-300">{activeSpec.artifact}</div>
               </div>
@@ -655,56 +717,183 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
               </button>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-300">
-              One-time free users can navigate Live View only. Unlocking the <strong>$20 Premier Lifetime Membership</strong> opens all 6 operations apps, <strong>GitHub Releases</strong>, the <strong>Open-Source Repo</strong>, and cross-platform builds for Apple Silicon macOS, Windows, Linux, Android, and iOS.
-            </p>
+            {/* Free Gateway Method Selector */}
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              {[
+                { id: 'whatsapp_pay' as PaymentMethod, label: 'WhatsApp Pay', icon: MessageCircle },
+                { id: 'upi_qr' as PaymentMethod, label: 'Free UPI / QR', icon: QrCode },
+                { id: 'free_gateway' as PaymentMethod, label: 'Free Gateway', icon: Wallet },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setPaymentMethod(m.id)}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 font-semibold transition ${
+                    paymentMethod === m.id
+                      ? 'border-emerald-400 bg-emerald-500/15 text-emerald-200'
+                      : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25'
+                  }`}
+                >
+                  <m.icon className="h-3.5 w-3.5" />
+                  {m.label}
+                </button>
+              ))}
+            </div>
 
-            {CHECKOUT_URL ? (
-              <a
-                href={CHECKOUT_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-solid-amber w-full"
-              >
-                Proceed to $20 Lifetime Checkout
-                <ExternalLink className="h-4 w-4" />
-              </a>
-            ) : (
-              <form onSubmit={handleCompleteLifetimePurchase} className="space-y-3">
+            <form onSubmit={handleCreateTrackedOrder} className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs text-slate-400">
-                    Member Email for $20 Lifetime Activation
-                  </label>
+                  <label className="mb-1 block text-xs text-slate-400">Buyer Email</label>
                   <input
                     type="email"
                     required
                     placeholder="owner@company.com"
                     value={licenseEmail}
                     onChange={(e) => setLicenseEmail(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
+                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
                   />
                 </div>
-                <div className="flex flex-wrap gap-2.5">
-                  <button type="submit" className="btn-solid-amber flex-1">
-                    Activate $20 Premier Lifetime
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowLicenseModal(false);
-                      onLaunchApp('telemetry');
-                    }}
-                    className="btn-glass"
-                  >
-                    Stay in Free Live View
-                  </button>
+                <div>
+                  <label className="mb-1 block text-xs text-slate-400">
+                    Payment / UTR / Receipt Ref (optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. WA-88219 or UPI ref"
+                    value={txRef}
+                    onChange={(e) => setTxRef(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                  />
                 </div>
-              </form>
+              </div>
+
+              {paymentMethod === 'upi_qr' && (
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-cyan-500/25 bg-slate-950/80 p-3.5 text-xs">
+                  <div className="space-y-1">
+                    <div className="font-semibold text-cyan-300">Zero-Fee UPI Instant Pay ($20)</div>
+                    <div className="font-mono text-slate-200">UPI ID: {UPI_ID}</div>
+                    <a
+                      href={upiDeepLink}
+                      className="inline-flex items-center gap-1 text-emerald-300 underline"
+                    >
+                      Open UPI Payment App
+                    </a>
+                  </div>
+                  {/* Crisp SVG QR matrix placeholder for instant UPI deep link */}
+                  <div className="rounded-lg bg-white p-2 text-slate-950">
+                    <QrCode className="h-14 w-14" />
+                  </div>
+                </div>
+              )}
+
+              {paymentMethod === 'free_gateway' && (
+                <div className="rounded-xl border border-white/10 bg-slate-950/80 p-3.5 text-xs text-slate-300">
+                  <div className="font-semibold text-white">Free Hosted Checkout Rail ($0/mo fee)</div>
+                  <p className="mt-1">
+                    Supports Polar.sh, GitHub Sponsors, PayPal.Me, or Stripe Payment Links (`VITE_CHECKOUT_URL`).
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {CHECKOUT_URL && (
+                      <a
+                        href={CHECKOUT_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-solid-amber px-3 py-1.5 text-xs"
+                      >
+                        Open Hosted $20 Checkout
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    {PAYPAL_ME_URL && (
+                      <a
+                        href={PAYPAL_ME_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-glass-sm"
+                      >
+                        PayPal.Me ($20)
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2.5">
+                <button type="submit" className="btn-solid-amber flex-1 text-xs">
+                  Generate Tracked $20 Order ID
+                </button>
+                <a
+                  href={buildWhatsAppUrl(whatsappPaymentMessage)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-glass text-xs border-emerald-400/35 text-emerald-200"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-400" />
+                  Pay & Track on WhatsApp
+                </a>
+              </div>
+            </form>
+
+            {/* Real-Time Order & Payment Tracking Timeline */}
+            {activeOrder && (
+              <div className="space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-semibold text-emerald-300">Tracked Order:</span>{' '}
+                    <span className="font-mono font-bold text-white">{activeOrder.orderId}</span>
+                  </div>
+                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-semibold text-emerald-200 capitalize">
+                    {activeOrder.status.replaceAll('_', ' ')}
+                  </span>
+                </div>
+
+                {/* 3-Step Tracking Timeline */}
+                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                  <div className="rounded-lg border border-emerald-500/30 bg-slate-950/70 p-2 text-emerald-300">
+                    1. Order Created ✓
+                  </div>
+                  <div className="rounded-lg border border-cyan-500/30 bg-slate-950/70 p-2 text-cyan-200">
+                    2. WhatsApp / Free Pay Sent
+                  </div>
+                  <div
+                    className={`rounded-lg border p-2 ${
+                      isMember
+                        ? 'border-emerald-400 bg-emerald-500/15 text-emerald-200'
+                        : 'border-white/10 bg-slate-950/70 text-slate-400'
+                    }`}
+                  >
+                    3. {isMember ? 'Verified & Unlocked ✓' : 'Awaiting Unlock'}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {!isMember && (
+                    <button
+                      type="button"
+                      onClick={handleConfirmAndUnlock}
+                      className="btn-solid-cyan px-3.5 py-2 text-xs"
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      Confirm Receipt & Unlock Lifetime Pack
+                    </button>
+                  )}
+                  <a
+                    href={buildWhatsAppUrl(whatsappPaymentMessage)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-glass-sm border-emerald-400/35 text-emerald-200"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Send Receipt to WhatsApp
+                  </a>
+                </div>
+              </div>
             )}
 
             {isMember && (
-              <div className="space-y-2.5 rounded-xl border border-emerald-500/35 bg-emerald-950/25 p-4 text-xs">
-                <div className="font-semibold text-emerald-300">
+              <div className="space-y-2.5 rounded-xl border border-amber-400/35 bg-amber-950/20 p-4 text-xs">
+                <div className="font-semibold text-amber-200">
                   Premier Lifetime Active • {membership.licenseKey}
                 </div>
                 <div className="flex flex-wrap gap-2">
