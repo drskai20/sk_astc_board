@@ -549,6 +549,59 @@ export class PlatformClient {
     this.notify(buildSnapshot(this.edgeState));
   }
 
+  async controlDevice(
+    deviceId: number,
+    action: { type: 'setpoint_delta'; delta: number } | { type: 'toggle_door' } | { type: 'toggle_power' },
+  ): Promise<void> {
+    if (this.mode === 'live-api') {
+      if (action.type === 'toggle_door') {
+        await this.simulateExcursion(deviceId, 'door_open');
+        return;
+      }
+      if (action.type === 'toggle_power') {
+        const current = await fetch(this.resolveUrl(`/api/v1/devices/${deviceId}`)).then(
+          (r) => r.json() as Promise<Device>,
+        );
+        await this.simulateExcursion(deviceId, current.status === 'active' ? 'unit_stopped' : 'recover');
+        return;
+      }
+      await this.simulateExcursion(deviceId, action.delta > 0 ? 'temp_high' : 'recover');
+      return;
+    }
+
+    const device = this.edgeState.devices.find((d) => d.id === deviceId);
+    if (!device) return;
+
+    if (action.type === 'setpoint_delta') {
+      device.baselineTemperature = Math.round((device.baselineTemperature + action.delta) * 10) / 10;
+      device.temperature = Math.round((device.temperature + action.delta) * 10) / 10;
+      this.appendEdgeAudit(
+        'update_threshold',
+        `device:${device.id}`,
+        `Adjusted target setpoint to ${device.baselineTemperature}°C on ${device.name}`,
+      );
+    } else if (action.type === 'toggle_door') {
+      device.doorOpen = !device.doorOpen;
+      this.appendEdgeAudit(
+        'simulate_excursion',
+        `device:${device.id}`,
+        `${device.doorOpen ? 'Opened' : 'Closed'} door sensor on ${device.name}`,
+      );
+    } else if (action.type === 'toggle_power') {
+      device.status = device.status === 'active' ? 'inactive' : 'active';
+      this.appendEdgeAudit(
+        'update_status',
+        `device:${device.id}`,
+        `Switched ${device.name} compressor state to ${device.status}`,
+      );
+    }
+
+    device.lastStatusUpdate = new Date().toISOString();
+    this.recordEdgeReading(device);
+    saveEdgeState(this.edgeState);
+    this.notify(buildSnapshot(this.edgeState));
+  }
+
   async acknowledgeAlarm(alarmId: number): Promise<void> {
     if (this.mode === 'live-api') {
       await fetch(this.resolveUrl(`/api/v1/alarms/${alarmId}/acknowledge`), {

@@ -3,6 +3,8 @@ import type { Device } from '../shared/types';
 
 interface Hero3DSceneProps {
   devices: Device[];
+  selectedDeviceId: number;
+  onSelectDevice?: (deviceId: number) => void;
 }
 
 interface Vec3 {
@@ -61,13 +63,28 @@ const CUBE_EDGES: Array<[number, number]> = [
   [3, 7],
 ];
 
-export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
+export const Hero3DScene: React.FC<Hero3DSceneProps> = ({
+  devices,
+  selectedDeviceId,
+  onSelectDevice,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const devicesRef = useRef<Device[]>(devices);
+  const selectedIdRef = useRef<number>(selectedDeviceId);
+  const hitTargetsRef = useRef<Array<{ id: number; x: number; y: number; r: number }>>([]);
+  const onSelectRef = useRef(onSelectDevice);
 
   useEffect(() => {
     devicesRef.current = devices;
   }, [devices]);
+
+  useEffect(() => {
+    selectedIdRef.current = selectedDeviceId;
+  }, [selectedDeviceId]);
+
+  useEffect(() => {
+    onSelectRef.current = onSelectDevice;
+  }, [onSelectDevice]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -106,8 +123,23 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
       isPointerActive = false;
     };
 
+    const onClick = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      for (const hit of hitTargetsRef.current) {
+        const dx = mx - hit.x;
+        const dy = my - hit.y;
+        if (dx * dx + dy * dy <= (hit.r + 12) * (hit.r + 12)) {
+          onSelectRef.current?.(hit.id);
+          break;
+        }
+      }
+    };
+
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerleave', onPointerLeave);
+    canvas.addEventListener('click', onClick);
 
     let tick = 0;
 
@@ -125,7 +157,6 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
       const height = canvas.clientHeight || 340;
       ctx.clearRect(0, 0, width, height);
 
-      // Background glow
       const radial = ctx.createRadialGradient(
         width / 2,
         height / 2,
@@ -134,8 +165,8 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
         height / 2,
         width * 0.48,
       );
-      radial.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
-      radial.addColorStop(0.55, 'rgba(59, 130, 246, 0.08)');
+      radial.addColorStop(0, 'rgba(34, 211, 238, 0.24)');
+      radial.addColorStop(0.55, 'rgba(59, 130, 246, 0.09)');
       radial.addColorStop(1, 'rgba(2, 6, 23, 0)');
       ctx.fillStyle = radial;
       ctx.fillRect(0, 0, width, height);
@@ -149,7 +180,7 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
         if (i === 0) ctx.moveTo(pp.sx, pp.sy);
         else ctx.lineTo(pp.sx, pp.sy);
       }
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
       ctx.lineWidth = 1.25;
       ctx.stroke();
 
@@ -164,12 +195,11 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
         ctx.beginPath();
         ctx.moveTo(p1.sx, p1.sy);
         ctx.lineTo(p2.sx, p2.sy);
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.58)';
         ctx.lineWidth = 1.6;
         ctx.stroke();
       }
 
-      // Inner thermal core sphere
       const coreProj = projectPoint(rotatePoint({ x: 0, y: 0, z: 0 }, yaw, pitch), width, height);
       ctx.beginPath();
       ctx.arc(coreProj.sx, coreProj.sy, 18 * coreProj.scale, 0, Math.PI * 2);
@@ -179,7 +209,6 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Orbiting 3D Device Nodes
       const activeDevices = devicesRef.current.slice(0, 6);
       const nodes = activeDevices.map((dev, index) => {
         const angle = (index / Math.max(1, activeDevices.length)) * Math.PI * 2 + tick * 0.45;
@@ -194,36 +223,50 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
       });
 
       nodes.sort((a, b) => b.proj.z - a.proj.z);
+      const nextHits: Array<{ id: number; x: number; y: number; r: number }> = [];
 
       for (const { dev, proj } of nodes) {
         const isAlert = dev.isAlarmed || dev.status !== 'active';
+        const isSelected = dev.id === selectedIdRef.current;
         const color = isAlert ? '#fb7185' : '#22d3ee';
 
-        // Beam to core
         ctx.beginPath();
         ctx.moveTo(coreProj.sx, coreProj.sy);
         ctx.lineTo(proj.sx, proj.sy);
-        ctx.strokeStyle = isAlert ? 'rgba(251, 113, 133, 0.32)' : 'rgba(34, 211, 238, 0.24)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = isSelected
+          ? 'rgba(103, 232, 249, 0.7)'
+          : isAlert
+            ? 'rgba(251, 113, 133, 0.35)'
+            : 'rgba(34, 211, 238, 0.24)';
+        ctx.lineWidth = isSelected ? 2 : 1;
         ctx.stroke();
 
-        // Node orb
-        const r = Math.max(6, 10 * proj.scale);
+        const r = Math.max(7, (isSelected ? 12 : 10) * proj.scale);
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(proj.sx, proj.sy, r + 5 + Math.sin(tick * 5) * 2, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
         ctx.beginPath();
         ctx.arc(proj.sx, proj.sy, r, 0, Math.PI * 2);
-        ctx.fillStyle = isAlert ? 'rgba(244, 63, 94, 0.85)' : 'rgba(6, 182, 212, 0.85)';
+        ctx.fillStyle = isAlert ? 'rgba(244, 63, 94, 0.9)' : 'rgba(6, 182, 212, 0.9)';
         ctx.fill();
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = isSelected ? '#fde047' : '#f8fafc';
+        ctx.lineWidth = isSelected ? 2 : 1.2;
         ctx.stroke();
 
-        // Telemetry pill
         ctx.font = '600 11px Inter, system-ui, sans-serif';
         const label = `${dev.temperature.toFixed(1)}°C`;
         ctx.fillStyle = color;
         ctx.fillText(label, proj.sx + r + 5, proj.sy + 4);
+
+        nextHits.push({ id: dev.id, x: proj.sx, y: proj.sy, r });
       }
 
+      hitTargetsRef.current = nextHits;
       animId = window.requestAnimationFrame(render);
     };
 
@@ -234,18 +277,27 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ devices }) => {
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('click', onClick);
     };
   }, []);
 
+  const activeDevice = devices.find((d) => d.id === selectedDeviceId) ?? devices[0];
+
   return (
-    <div className="relative h-[320px] w-full overflow-hidden rounded-2xl border border-cyan-500/25 bg-slate-950/80 shadow-2xl shadow-cyan-500/10 sm:h-[360px]">
-      <canvas ref={canvasRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
-      <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-slate-800/90 bg-slate-950/80 px-2.5 py-1 text-[11px] font-medium text-cyan-300 backdrop-blur">
-        Interactive 3D Cold-Chain Digital Twin • Move cursor to orbit
+    <div className="relative h-[320px] w-full overflow-hidden rounded-2xl border border-cyan-500/25 bg-slate-950/85 shadow-2xl shadow-cyan-500/10 sm:h-[360px]">
+      <canvas ref={canvasRef} className="h-full w-full cursor-pointer" />
+      <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-white/10 bg-slate-950/75 px-2.5 py-1 text-[11px] font-medium text-cyan-300 backdrop-blur-md">
+        3D Digital Twin • Orbit or click any node to control
       </div>
-      <div className="pointer-events-none absolute right-3 bottom-3 rounded-lg border border-slate-800/90 bg-slate-950/80 px-2.5 py-1 text-[11px] text-slate-300 backdrop-blur">
-        {devices.length} Live Telemetry Nodes
-      </div>
+      {activeDevice && (
+        <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-[11px] text-slate-200 backdrop-blur-md">
+          <span className="truncate font-semibold text-white">{activeDevice.name}</span>
+          <span className="shrink-0 font-mono text-cyan-300">
+            {activeDevice.temperature.toFixed(1)}°C • {activeDevice.status.toUpperCase()} •{' '}
+            {activeDevice.doorOpen ? 'DOOR OPEN' : 'SEALED'}
+          </span>
+        </div>
+      )}
     </div>
   );
 };
