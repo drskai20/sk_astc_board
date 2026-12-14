@@ -17,8 +17,8 @@ import {
   Sun,
   Wifi,
 } from 'lucide-react';
+import { GenAiControlAgent } from './components/GenAiControlAgent';
 import { SocialShareBar } from './components/SocialShareBar';
-import { WhatsAppAgentWidget } from './components/WhatsAppAgentWidget';
 import {
   activateLifetimeMembership,
   clearLifetimeMembership,
@@ -233,19 +233,20 @@ export const App: React.FC = () => {
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Surface Switcher */}
+            {/* Surface Switcher: Icon-only Showcase + Customer CRM + Live View */}
             <div className="flex rounded-xl border border-white/10 bg-white/5 p-0.5 text-xs backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setSurface('website')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold transition ${
+                title="Platform Showcase"
+                aria-label="Platform Showcase"
+                className={`inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 font-semibold transition ${
                   surface === 'website'
                     ? 'bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 shadow'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                <Globe className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">3D Website</span>
+                <Globe className="h-4 w-4" />
               </button>
               <button
                 type="button"
@@ -305,23 +306,18 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            {/* Dark / White Bright Mode Toggle */}
+            {/* Dark / White Bright Mode Toggle (Icon Only) */}
             <button
               type="button"
               onClick={() => setThemeMode((m) => (m === 'dark' ? 'bright' : 'dark'))}
-              className="btn-glass-sm py-1.5"
-              title="Toggle Dark / White Bright Mode"
+              className="btn-glass-sm px-2.5 py-1.5"
+              title={themeMode === 'dark' ? 'Switch to Bright Mode' : 'Switch to Dark Mode'}
+              aria-label={themeMode === 'dark' ? 'Switch to Bright Mode' : 'Switch to Dark Mode'}
             >
               {themeMode === 'dark' ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-amber-300" />
-                  <span className="hidden sm:inline">Bright</span>
-                </>
+                <Sun className="h-4 w-4 text-amber-300" />
               ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-sky-600" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
+                <Moon className="h-4 w-4 text-sky-600" />
               )}
             </button>
 
@@ -533,8 +529,14 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 lg:col-span-3 lg:justify-center">
-            <button type="button" onClick={() => setSurface('website')} className="btn-glass-sm">
-              3D Website
+            <button
+              type="button"
+              onClick={() => setSurface('website')}
+              className="btn-glass-sm px-2.5"
+              title="Platform Showcase"
+              aria-label="Platform Showcase"
+            >
+              <Globe className="h-4 w-4" />
             </button>
             <button type="button" onClick={() => launchApp('crm')} className="btn-glass-sm">
               Customer CRM
@@ -578,10 +580,12 @@ export const App: React.FC = () => {
         </nav>
       )}
 
-      {/* Hosted Control & WhatsApp Support Agent */}
-      <WhatsAppAgentWidget
+      {/* Single Unified GenAI Control Agent Chatbot (Chat + WhatsApp Pay + Share) */}
+      <GenAiControlAgent
+        snapshot={snapshot}
         membership={membership}
-        onOpenCheckout={() => {
+        onActivateLifetime={handleActivateLifetime}
+        onOpenFullCheckout={() => {
           setSurface('website');
           setOpenUpgradeModalSignal((n) => n + 1);
         }}

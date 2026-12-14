@@ -6,28 +6,21 @@ import {
   CheckCircle2,
   Cpu,
   Crown,
-  DoorOpen,
   Download,
   ExternalLink,
-  Flame,
   KeyRound,
   Laptop,
   Lock,
   MessageCircle,
-  Minus,
   Monitor,
-  Plus,
-  Power,
   QrCode,
-  RotateCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import { Hero3DScene } from '../components/Hero3DScene';
-import { calculateAnomalyScore } from '../shared/anomaly';
+import { DeviceSlicedShowcase } from '../components/DeviceSlicedShowcase';
 import {
   buildWhatsAppUrl,
   createTrackedOrder,
@@ -159,14 +152,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
   const activeSpec = PLATFORMS.find((p) => p.id === selectedPlatform) ?? PLATFORMS[0];
   const selectedDevice =
     snapshot.devices.find((d) => d.id === selectedDeviceId) ?? snapshot.devices[0];
-  const anomaly = selectedDevice
-    ? calculateAnomalyScore(
-        selectedDevice.temperature,
-        selectedDevice.baselineTemperature,
-        selectedDevice.thresholds,
-        snapshot.historyByDevice[selectedDevice.id] ?? [],
-      )
-    : null;
+  const selectedReadings = selectedDevice ? snapshot.historyByDevice[selectedDevice.id] ?? [] : [];
 
   const isMember = membership.isLifetimeMember;
 
@@ -200,18 +186,18 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
           <div className="space-y-5 lg:col-span-6">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 text-xs font-medium text-cyan-300 backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" />
-              3D Cold-Chain Control • Free Live View • $20 Lifetime + WhatsApp Pay
+              Sliced Hardware Control • Free Live View • $20 Lifetime + GenAI Agent
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Real-Time 3D Control for{' '}
+              Precision Control Across{' '}
               <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
-                2,500+ Cold-Chain Assets
+                2,500+ Cold-Chain Units
               </span>
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              Prevent inventory spoilage, protect cold-chain margins, and track real-time thermal equipment in 3D. One-time visitors get <strong>free live telemetry access</strong>. Upgrade once to <strong>$20 Premier Lifetime</strong> via zero-fee gateways (<strong>WhatsApp Pay, UPI QR, or Free Hosted Checkout</strong>) with instant payment tracking & live WhatsApp support inside this website.
+              Prevent inventory spoilage and inspect every sliced refrigeration zone—compressor, thermal cavity, door gasket, and IoT controller—in animated motion. One-time visitors get <strong>free live telemetry & Customer CRM</strong>. Upgrade once to <strong>$20 Premier Lifetime</strong> via zero-fee gateways (<strong>WhatsApp Pay, UPI QR, or Free Checkout</strong>).
             </p>
 
             {/* Primary Action Buttons: Solid & Glassmorphic */}
@@ -278,113 +264,32 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
             </div>
           </div>
 
-          {/* Interactive 3D Digital Twin + Live Hardware Control Deck */}
+          {/* Sliced Real Device Showcase with 3D Motion Loop & Live Hardware Controls */}
           <div className="space-y-3 lg:col-span-6">
-            <Hero3DScene
-              devices={snapshot.devices}
-              selectedDeviceId={selectedDevice?.id ?? 101}
-              onSelectDevice={(id) => setSelectedDeviceId(id)}
-            />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-cyan-400 uppercase">
+                Select Live Unit to Slice & Control
+              </span>
+              <select
+                value={selectedDevice?.id ?? 101}
+                onChange={(e) => setSelectedDeviceId(Number(e.target.value))}
+                className="rounded-lg border border-white/15 bg-slate-950/90 px-2.5 py-1.5 text-xs text-white"
+              >
+                {snapshot.devices.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name} ({d.temperature.toFixed(1)}°C)
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            {selectedDevice && anomaly && (
-              <div className="glass-card space-y-3 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="text-[11px] font-semibold text-cyan-400 uppercase">
-                      Interactive 3D Device Control Deck
-                    </div>
-                    <div className="text-sm font-bold text-white">{selectedDevice.name}</div>
-                  </div>
-                  <select
-                    value={selectedDevice.id}
-                    onChange={(e) => setSelectedDeviceId(Number(e.target.value))}
-                    className="rounded-lg border border-white/15 bg-slate-950/90 px-2.5 py-1.5 text-xs text-white"
-                  >
-                    {snapshot.devices.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name} ({d.temperature.toFixed(1)}°C)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                  <div className="rounded-xl border border-white/10 bg-slate-950/60 p-2.5">
-                    <div className="text-slate-400">Live Temp</div>
-                    <div className="text-base font-bold text-cyan-300">
-                      {selectedDevice.temperature.toFixed(1)}°C
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-white/10 bg-slate-950/60 p-2.5">
-                    <div className="text-slate-400">Setpoint</div>
-                    <div className="text-base font-bold text-white">
-                      {selectedDevice.baselineTemperature.toFixed(1)}°C
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-white/10 bg-slate-950/60 p-2.5">
-                    <div className="text-slate-400">AI Anomaly</div>
-                    <div
-                      className={`text-base font-bold ${
-                        anomaly.deviationScore >= 50 ? 'text-rose-400' : 'text-emerald-400'
-                      }`}
-                    >
-                      {anomaly.deviationScore}%
-                    </div>
-                  </div>
-                </div>
-
-                {/* Well-arranged Glassmorphic Hardware Control Buttons */}
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onControlDevice(selectedDevice.id, { type: 'setpoint_delta', delta: -0.5 })}
-                    className="btn-glass-sm"
-                  >
-                    <Minus className="h-3.5 w-3.5 text-cyan-300" />
-                    Cool -0.5°C
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onControlDevice(selectedDevice.id, { type: 'setpoint_delta', delta: 0.5 })}
-                    className="btn-glass-sm"
-                  >
-                    <Plus className="h-3.5 w-3.5 text-amber-300" />
-                    Warm +0.5°C
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onControlDevice(selectedDevice.id, { type: 'toggle_door' })}
-                    className="btn-glass-sm"
-                  >
-                    <DoorOpen className="h-3.5 w-3.5 text-sky-300" />
-                    {selectedDevice.doorOpen ? 'Close Door' : 'Test Door'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onControlDevice(selectedDevice.id, { type: 'toggle_power' })}
-                    className="btn-glass-sm"
-                  >
-                    <Power className="h-3.5 w-3.5 text-emerald-300" />
-                    {selectedDevice.status === 'active' ? 'Stop Unit' : 'Start Unit'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSimulateDevice(selectedDevice.id, 'temp_high')}
-                    className="btn-glass-sm border-rose-400/30 text-rose-200 hover:border-rose-400/60"
-                  >
-                    <Flame className="h-3.5 w-3.5 text-rose-400" />
-                    Spike Test
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSimulateDevice(selectedDevice.id, 'recover')}
-                    className="btn-glass-sm border-emerald-400/30 text-emerald-200 hover:border-emerald-400/60"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5 text-emerald-400" />
-                    Stabilize
-                  </button>
-                </div>
-              </div>
+            {selectedDevice && (
+              <DeviceSlicedShowcase
+                device={selectedDevice}
+                readings={selectedReadings}
+                onControlDevice={onControlDevice}
+                onSimulateDevice={onSimulateDevice}
+              />
             )}
           </div>
         </div>
@@ -516,7 +421,7 @@ export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
                 <ul className="mt-2 space-y-1.5 text-slate-300">
                   <li className="flex items-center gap-2">
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    3D Digital Twin Website & Live Telemetry View only
+                    Sliced Hardware Control, Live Telemetry & Customer CRM
                   </li>
                   <li className="flex items-center gap-2 text-slate-500">
                     <Lock className="h-3.5 w-3.5 text-amber-400" />
