@@ -1,0 +1,46 @@
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: altimetrik-ingress
+spec:
+  rules:
+    - host: altimetrik.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              serviceName: altimetrik-monitoring-api-service
+              servicePort: 3002
+
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: altimetrik-monitoring-ingress
+spec:
+  rules:
+    - host: altimetrik.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              serviceName: altimetrik-monitoring-api-service
+              servicePort: 3002
+
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: altimetrik-admin-ingress
+spec:
+  rules:
+    - host: admin.altimetrik.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              serviceName: altimetrik-monitoring-api-service
+              servicePort: 3002

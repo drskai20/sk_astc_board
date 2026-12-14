@@ -1,0 +1,67 @@
+{
+  "name": "sk-astc-board",
+  "version": "1.0.0",
+  "description": "SK ASTC Board (Altimetrik Store Monitoring Platform) - Unified Cold-Chain IoT Monitoring Website, PWA App, and API",
+  "keywords": [
+    "refrigeration",
+    "iot",
+    "monitoring",
+    "cold-chain",
+    "pwa",
+    "compliance",
+    "fda",
+    "open-source"
+  ],
+  "author": "drskai20",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,cyan \"npm run dev:server\" \"npm run dev:frontend\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:frontend": "vite",
+    "build": "npm run build:frontend && npm run build:server",
+    "build:frontend": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "start": "node dist/server/server/index.js",
+    "start:prod": "NODE_ENV=production node dist/server/server/index.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "lint": "eslint src server",
+    "test": "vitest",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "compression": "^1.8.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "ws": "^8.18.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/compression": "^1.7.5",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/ws": "^8.18.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "globals": "^15.15.0",
+    "tailwindcss": "^4.0.14",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vite": "^6.2.2",
+    "vitest": "^3.0.8"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

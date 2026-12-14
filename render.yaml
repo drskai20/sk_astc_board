@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sk-astc-board
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DISABLE_DISK_STORE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true

@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: sk_astc_board_app
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - JWT_SECRET=${JWT_SECRET:-sk-astc-open-source-docker-secret}
+      - ALLOWED_ORIGIN=*
+    volumes:
+      - app_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: sk_astc_board_postgres
+    environment:
+      - POSTGRES_DB=altimetrik_dev
+      - POSTGRES_USER=dev_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev_user -d altimetrik_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: sk_astc_board_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: sk_astc_board_mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+
+volumes:
+  app_data:
+  postgres_data:
+  redis_data:
