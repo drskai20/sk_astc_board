@@ -42,7 +42,11 @@ CREATE TABLE IF NOT EXISTS devices (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_stores_zone_open ON stores(zone, open);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_devices_store_id ON devices(store_id);
+CREATE INDEX IF NOT EXISTS idx_devices_store_status ON devices(store_id, status);
+CREATE INDEX IF NOT EXISTS idx_devices_type ON devices(device_type);
 
 CREATE TABLE IF NOT EXISTS temperature_readings (
   id BIGSERIAL PRIMARY KEY,
@@ -73,6 +77,10 @@ CREATE TABLE IF NOT EXISTS alarms (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_alarms_store_resolved ON alarms(store_id, resolved_at);
+CREATE INDEX IF NOT EXISTS idx_alarms_device_created ON alarms(device_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_alarms_severity_open ON alarms(severity) WHERE resolved_at IS NULL;
+
 CREATE TABLE IF NOT EXISTS work_orders (
   id SERIAL PRIMARY KEY,
   work_order_number VARCHAR(64) UNIQUE NOT NULL,
@@ -91,6 +99,9 @@ CREATE TABLE IF NOT EXISTS work_orders (
   resolved_at TIMESTAMPTZ
 );
 
+CREATE INDEX IF NOT EXISTS idx_work_orders_status_priority ON work_orders(status, priority);
+CREATE INDEX IF NOT EXISTS idx_work_orders_store_created ON work_orders(store_id, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id BIGSERIAL PRIMARY KEY,
   user_id INT,
@@ -101,3 +112,6 @@ CREATE TABLE IF NOT EXISTS audit_log (
   details TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_log_user_action ON audit_log(user_email, action);

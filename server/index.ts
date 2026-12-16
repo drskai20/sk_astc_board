@@ -1,12 +1,37 @@
 import http from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createApp } from './app.js';
+import { defaultSessionStore } from './auth.js';
+import { createBackup } from './backup.js';
+import { BackgroundJobRunner } from './jobs.js';
+import { logEvent, MetricsCollector } from './logger.js';
+import { runMigrations } from './migrator.js';
+import type { RateLimiterHandle } from './rateLimit.js';
 import { MonitoringStore } from './store.js';
 
 const PORT = Number(process.env.PORT || 3002);
 const MAX_WS_CLIENTS = 100;
+
+if (process.env.DISABLE_DISK_STORE !== 'true') {
+  const migrationReport = runMigrations();
+  logEvent('info', 'migrations_verified', {
+    applied: migrationReport.applied.length,
+    newlyApplied: migrationReport.newlyApplied.length,
+  });
+}
+
 const store = new MonitoringStore();
-const app = createApp(store);
+const metrics = new MetricsCollector();
+const jobRunner = new BackgroundJobRunner();
+const rateLimiters: RateLimiterHandle[] = [];
+
+const app = createApp(store, {
+  sessionStore: defaultSessionStore,
+  metrics,
+  getJobsStatus: () => jobRunner.getStatuses(),
+  rateLimiters,
+});
+
 const server = http.createServer(app);
 
 const wss = new WebSocketServer({
@@ -20,7 +45,11 @@ wss.on('connection', (socket: WebSocket) => {
     socket.close(1013, 'Server busy');
     return;
   }
+  metrics.setWsClients(wss.clients.size);
   socket.send(JSON.stringify({ type: 'snapshot.init', payload: store.getSnapshot() }));
+  socket.on('close', () => {
+    metrics.setWsClients(wss.clients.size);
+  });
 });
 
 const unsubscribe = store.subscribe((event) => {
@@ -32,16 +61,30 @@ const unsubscribe = store.subscribe((event) => {
   }
 });
 
-const telemetryTimer = setInterval(() => {
+// Register structured background jobs
+jobRunner.register('telemetry-ingestion', 5000, () => {
   store.tickTelemetry();
-}, 5000);
+});
+
+jobRunner.register('session-and-ratelimit-cleanup', 60_000, () => {
+  defaultSessionStore.purgeExpired();
+  for (const limiter of rateLimiters) {
+    limiter.purgeExpired();
+  }
+});
+
+if (process.env.DISABLE_DISK_STORE !== 'true') {
+  jobRunner.register('automated-backup-snapshot', 15 * 60_000, () => {
+    createBackup();
+  });
+}
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`SK ASTC Board unified server listening on http://localhost:${PORT}`);
+  logEvent('info', 'server_started', { port: PORT });
 });
 
 function shutdown() {
-  clearInterval(telemetryTimer);
+  jobRunner.stopAll();
   unsubscribe();
   wss.close();
   server.close(() => {

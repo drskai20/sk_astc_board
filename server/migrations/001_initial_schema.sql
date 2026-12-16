@@ -1,0 +1,105 @@
+-- SK ASTC Board (Enterprise Store Monitoring Platform)
+-- Migration 001: Initial Cold-Chain Core Schema (PostgreSQL 16+)
+
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  version VARCHAR(64) PRIMARY KEY,
+  checksum VARCHAR(64) NOT NULL,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS stores (
+  id SERIAL PRIMARY KEY,
+  code VARCHAR(32) UNIQUE NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  zone VARCHAR(120) NOT NULL,
+  address TEXT NOT NULL,
+  city VARCHAR(120) NOT NULL,
+  open BOOLEAN NOT NULL DEFAULT true,
+  compliance_score NUMERIC(5,2) NOT NULL DEFAULT 100.00,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  role VARCHAR(32) NOT NULL CHECK (role IN ('admin', 'manager', 'technician', 'auditor')),
+  department VARCHAR(120) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS devices (
+  id SERIAL PRIMARY KEY,
+  store_id INT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+  storage_id INT NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  device_type VARCHAR(32) NOT NULL CHECK (device_type IN ('refrigerator', 'display_case', 'freezer')),
+  unit_type VARCHAR(20) NOT NULL CHECK (unit_type IN ('full', 'half', 'chiller')),
+  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'maintenance')),
+  temperature NUMERIC(6,2) NOT NULL DEFAULT 2.00,
+  baseline_temperature NUMERIC(6,2) NOT NULL DEFAULT 2.00,
+  humidity NUMERIC(5,2) NOT NULL DEFAULT 60.00,
+  door_open BOOLEAN NOT NULL DEFAULT false,
+  is_monitored BOOLEAN NOT NULL DEFAULT true,
+  is_alarmed BOOLEAN NOT NULL DEFAULT false,
+  capacity NUMERIC(10,2) NOT NULL DEFAULT 1000.00,
+  manufacturer VARCHAR(120) NOT NULL,
+  serial_number VARCHAR(64) UNIQUE NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS temperature_readings (
+  id BIGSERIAL PRIMARY KEY,
+  device_id INT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+  temperature NUMERIC(6,2) NOT NULL,
+  humidity NUMERIC(5,2) NOT NULL,
+  anomaly_score NUMERIC(5,2) NOT NULL DEFAULT 0.00,
+  recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS alarms (
+  id SERIAL PRIMARY KEY,
+  store_id INT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+  device_id INT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+  alarm_type VARCHAR(32) NOT NULL CHECK (alarm_type IN ('temp_low', 'temp_high', 'door_open', 'unit_stopped', 'power_loss')),
+  severity VARCHAR(20) NOT NULL CHECK (severity IN ('info', 'warning', 'critical')),
+  value NUMERIC(6,2) NOT NULL,
+  threshold NUMERIC(6,2) NOT NULL,
+  message TEXT NOT NULL,
+  confirmed BOOLEAN NOT NULL DEFAULT false,
+  acknowledged_by VARCHAR(255),
+  acknowledged_at TIMESTAMPTZ,
+  resolved_at TIMESTAMPTZ,
+  resolution_note TEXT,
+  triggered_work_order BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS work_orders (
+  id SERIAL PRIMARY KEY,
+  work_order_number VARCHAR(64) UNIQUE NOT NULL,
+  store_id INT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+  device_id INT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+  alarm_id INT REFERENCES alarms(id) ON DELETE SET NULL,
+  alarm_type VARCHAR(32) NOT NULL,
+  priority VARCHAR(20) NOT NULL CHECK (priority IN ('low', 'medium', 'high', 'critical')),
+  status VARCHAR(32) NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'assigned', 'in_progress', 'completed', 'closed')),
+  assigned_to VARCHAR(255),
+  auto_generated BOOLEAN NOT NULL DEFAULT false,
+  crm_synced BOOLEAN NOT NULL DEFAULT true,
+  resolution_note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id BIGSERIAL PRIMARY KEY,
+  user_id INT,
+  user_email VARCHAR(255) NOT NULL,
+  role VARCHAR(32) NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  resource VARCHAR(120) NOT NULL,
+  details TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -27,7 +27,12 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
     "lint": "eslint src server",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "migrate": "tsx server/migrator.ts up",
+    "migrate:status": "tsx server/migrator.ts status",
+    "backup": "tsx server/backup.ts create",
+    "restore": "tsx server/backup.ts restore",
+    "backup:verify": "tsx server/backup.ts verify"
   },
   "dependencies": {
     "compression": "^1.8.0",

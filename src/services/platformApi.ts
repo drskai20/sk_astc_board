@@ -175,10 +175,39 @@ export class PlatformClient {
     return headers;
   }
 
+  private async fetchWithRetry(
+    url: string,
+    init?: RequestInit,
+    retries = 2,
+    timeoutMs = 3500,
+  ): Promise<Response> {
+    let lastError: unknown;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...init, signal: controller.signal });
+        window.clearTimeout(timer);
+        if (res.status >= 500 && res.status < 600 && attempt < retries) {
+          await new Promise((r) => window.setTimeout(r, 150 * Math.pow(2, attempt)));
+          continue;
+        }
+        return res;
+      } catch (err) {
+        window.clearTimeout(timer);
+        lastError = err;
+        if (attempt < retries) {
+          await new Promise((r) => window.setTimeout(r, 150 * Math.pow(2, attempt)));
+        }
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('Network request failed after retries');
+  }
+
   private async ensureLiveToken(): Promise<void> {
     if (this.mode !== 'live-api' || this.token) return;
     try {
-      const res = await fetch(this.resolveUrl('/api/v1/auth/login'), {
+      const res = await this.fetchWithRetry(this.resolveUrl('/api/v1/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: this.currentUser.email }),
@@ -421,7 +450,9 @@ export class PlatformClient {
   }
 
   private async refreshLive(): Promise<DashboardSnapshot> {
-    const res = await fetch(this.resolveUrl('/api/v1/dashboard'), { headers: this.headers() });
+    const res = await this.fetchWithRetry(this.resolveUrl('/api/v1/dashboard'), {
+      headers: this.headers(),
+    });
     const snapshot = (await res.json()) as DashboardSnapshot;
     this.notify(snapshot);
     return snapshot;
@@ -535,7 +566,7 @@ export class PlatformClient {
   ): Promise<void> {
     if (this.mode === 'live-api') {
       await this.ensureLiveToken();
-      await fetch(this.resolveUrl(`/api/v1/devices/${deviceId}/simulate`), {
+      await this.fetchWithRetry(this.resolveUrl(`/api/v1/devices/${deviceId}/simulate`), {
         method: 'POST',
         headers: this.headers(),
         body: JSON.stringify({ scenario }),
