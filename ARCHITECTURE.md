@@ -1,4 +1,4 @@
-# Altimetrik Store Monitoring Platform - System Architecture
+# SK ASTC Board - System Architecture
 
 ## Overview
 
@@ -153,7 +153,7 @@ CREATE TABLE alert_thresholds (
 );
 ```
 
-## Event-Driven Architecture (Altimetrik Event Bus)
+## Event-Driven Architecture (SK ASTC Event Bus)
 
 ```typescript
 interface Event {
@@ -310,7 +310,7 @@ const alertWorkflow = {
     // Email notification for critical alerts
     if (alert.severity === 'critical') {
       emailService.send({
-        to: ['ops@altimetrik.com'],
+        to: ['ops@sk-astc.io'],
         subject: `URGENT: Temperature Excursion Alert - Store #${alert.storeId}`,
         body: JSON.stringify(alert),
       });
@@ -522,20 +522,20 @@ const auditTrail = async (action: string): Promise<void> => {
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: altimetrik-monitoring
+  name: sk_astc-monitoring
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: altimetrik-monitoring
+      app: sk_astc-monitoring
   template:
     metadata:
       labels:
-        app: altimetrik-monitoring
+        app: sk_astc-monitoring
     spec:
       containers:
       - name: monitoring-api
-        image: altimetrik/monitoring-api:v1.0.0
+        image: sk-astc/monitoring-api:v1.0.0
         ports:
         - containerPort: 3002
         env:

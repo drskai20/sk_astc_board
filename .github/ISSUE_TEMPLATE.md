@@ -1,6 +1,6 @@
-# Altimetrik Store Monitoring Platform - Issue Template
+# SK ASTC Board - Issue Template
 
-## Project Name: Altimetrik Store Monitoring Platform
+## Project Name: SK ASTC Board
 
 **Description**: Production-ready SaaS for refrigeration equipment monitoring across 2,500+ retail locations
 

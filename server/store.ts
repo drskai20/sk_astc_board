@@ -210,7 +210,7 @@ export class MonitoringStore {
       isMonitored: true,
       isAlarmed: false,
       capacity: input.capacity ?? 1000,
-      manufacturer: input.manufacturer || 'Altimetrik ColdTech',
+      manufacturer: input.manufacturer || 'SK ASTC ColdTech',
       serialNumber: `SK-${input.type.slice(0, 3).toUpperCase()}-${id}`,
       lastStatusUpdate: new Date().toISOString(),
       thresholds: getDefaultThresholds(input.type),

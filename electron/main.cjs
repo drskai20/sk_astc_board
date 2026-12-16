@@ -1,6 +1,15 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
 
+function isSafeExternalUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 function createMainWindow() {
   const win = new BrowserWindow({
     width: 1360,
@@ -12,18 +21,26 @@ function createMainWindow() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
     },
   });
 
   const indexPath = path.join(__dirname, '..', 'dist', 'client', 'index.html');
   win.loadFile(indexPath);
 
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      shell.openExternal(url);
-      return { action: 'deny' };
+  win.webContents.on('will-navigate', (event, targetUrl) => {
+    if (!targetUrl.startsWith('file://')) {
+      event.preventDefault();
     }
-    return { action: 'allow' };
+  });
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isSafeExternalUrl(url)) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
   });
 }
 

@@ -1,9 +1,9 @@
-# Altimetrik Store Monitoring Platform - Project Structure
+# SK ASTC Board - Project Structure
 
 ## Directory Tree
 
 ```
-altimetrik-store-monitoring/
+sk_astc-store-monitoring/
 ├── src/
 │   ├── app/                          # NestJS application entry point
 │   │   ├── .eslintrc.json           # ESLint configuration rules

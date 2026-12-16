@@ -140,4 +140,86 @@ describe('Unified Express API Workflow', () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  it('enforces authentication, RBAC permissions, input validation, and security headers', async () => {
+    const store = new MonitoringStore({ persistPath: null });
+    const app = createApp(store);
+    const server = http.createServer(app);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+    try {
+      const { port } = server.address() as AddressInfo;
+      const base = `http://127.0.0.1:${port}`;
+
+      // Security headers check
+      const healthRes = await fetch(`${base}/api/v1/health`);
+      expect(healthRes.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(healthRes.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(healthRes.headers.get('content-security-policy')).toContain("default-src 'self'");
+
+      // Unauthenticated mutation blocked with 401
+      const unauthSim = await fetch(`${base}/api/v1/devices/101/simulate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario: 'temp_high' }),
+      });
+      expect(unauthSim.status).toBe(401);
+
+      // Unauthenticated audit log read blocked with 401
+      const unauthAudit = await fetch(`${base}/api/v1/audit-logs`);
+      expect(unauthAudit.status).toBe(401);
+
+      // Auditor role blocked from admin/manager device creation with 403
+      const auditorLogin = await fetch(`${base}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'auditor@sk-astc.io' }),
+      });
+      const { access_token: auditorToken } = (await auditorLogin.json()) as {
+        access_token: string;
+      };
+      const forbiddenCreate = await fetch(`${base}/api/v1/devices`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${auditorToken}`,
+        },
+        body: JSON.stringify({
+          storeId: 1,
+          name: 'Unauthorized Unit',
+          type: 'refrigerator',
+          unitType: 'full',
+        }),
+      });
+      expect(forbiddenCreate.status).toBe(403);
+
+      // Invalid threshold range rejected with 400
+      const adminLogin = await fetch(`${base}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin@sk-astc.io' }),
+      });
+      const { access_token: adminToken } = (await adminLogin.json()) as { access_token: string };
+      const badThreshold = await fetch(`${base}/api/v1/devices/101/thresholds`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ high: 9999 }),
+      });
+      expect(badThreshold.status).toBe(400);
+
+      // Reject alg=none forged JWT
+      const fakeHeader = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString(
+        'base64url',
+      );
+      const fakePayload = Buffer.from(
+        JSON.stringify({ sub: 1, role: 'admin', exp: Math.floor(Date.now() / 1000) + 600 }),
+      ).toString('base64url');
+      expect(verifyJwt(`${fakeHeader}.${fakePayload}.`)).toBeNull();
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
 });

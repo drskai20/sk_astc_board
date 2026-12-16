@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: altimetrik-monitoring-api
+  name: sk_astc-monitoring-api
   labels:
-    app: altimetrik-monitoring
+    app: sk_astc-monitoring
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: altimetrik-monitoring
+      app: sk_astc-monitoring
   template:
     metadata:
       labels:
-        app: altimetrik-monitoring
+        app: sk_astc-monitoring
     spec:
       containers:
         - name: monitoring-api
-          image: altimetrik/monitoring-api:v1.0.0
+          image: sk-astc/monitoring-api:v1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 3002
@@ -33,7 +33,7 @@ spec:
             limits:
               memory: "1Gi"
               cpu: "1000m"
-      serviceAccountName: altimetrik-api
+      serviceAccountName: sk_astc-api
       restartPolicy: Always
   strategy:
     type: RollingUpdate
@@ -45,13 +45,13 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: altimetrik-monitoring-api-service
+  name: sk_astc-monitoring-api-service
   labels:
-    app: altimetrik-monitoring
+    app: sk_astc-monitoring
 spec:
   selector:
     matchLabels:
-      app: altimetrik-monitoring
+      app: sk_astc-monitoring
   type: ClusterIP
   ports:
     - port: 3002
@@ -77,7 +77,7 @@ spec:
           image: timescaleb/timescaledb:latest
           env:
             - name: POSTGRES_DB
-              value: "altimetrik_production"
+              value: "sk_astc_production"
 
 ---
 apiVersion: v1

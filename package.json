@@ -1,7 +1,7 @@
 {
   "name": "sk-astc-board",
   "version": "1.0.0",
-  "description": "SK ASTC Board (Altimetrik Store Monitoring Platform) - Unified Cold-Chain IoT Monitoring Website, PWA App, and API",
+  "description": "SK ASTC Board - Unified Cold-Chain IoT Monitoring Website, PWA App, and API",
   "keywords": [
     "refrigeration",
     "iot",
@@ -58,7 +58,7 @@
     "typescript": "^5.8.2",
     "typescript-eslint": "^8.26.1",
     "vite": "^6.2.2",
-    "vitest": "^3.0.8"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=18.0.0",

@@ -1,8 +1,8 @@
-# Altimetrik Store Monitoring Platform - Installation Guide
+# SK ASTC Board - Installation Guide
 
 ## Overview
 
-This guide will help you set up the Altimetrik SaaS application for development and production deployment. The platform provides real-time refrigeration monitoring across 2,500+ retail locations with AI-driven anomaly detection and automated work order management.
+This guide will help you set up the SK ASTC SaaS application for development and production deployment. The platform provides real-time refrigeration monitoring across 2,500+ retail locations with AI-driven anomaly detection and automated work order management.
 
 ## Prerequisites Checklist
 
@@ -34,7 +34,7 @@ psql --version  # Should be 16.x.x
 #### Step 1: Clone Repository
 
 ```bash
-git clone https://github.com/altimetrik/store-monitoring.git
+git clone https://github.com/drskai20/sk_astc_board.git
 cd store-monitoring
 ```
 
@@ -93,7 +93,7 @@ npm run dev
 
 Expected output:
 ```
-✔ Altimetrik Store Monitoring Platform v1.0.0
+✔ SK ASTC Board v1.0.0
 🚀 Application enabled on http://localhost:3002
 ```
 
@@ -166,7 +166,7 @@ docker-compose up --build -d
 docker ps
 
 # View application logs
-docker logs altimetrik_app
+docker logs sk_astc_app
 ```
 
 ### Option 2: Kubernetes (Production)
@@ -176,10 +176,10 @@ docker logs altimetrik_app
 kubectl apply -f kubernetes/deployment.yaml
 
 # Check deployment status
-kubectl get pods -l app=altimetrik-monitoring
+kubectl get pods -l app=sk_astc-monitoring
 
 # Monitor logs
-kubectl logs deployment/altimetrik-monitoring
+kubectl logs deployment/sk_astc-monitoring
 ```
 
 ### Option 3: GitHub Actions (CI/CD)
@@ -199,7 +199,7 @@ sudo systemctl status postgresql
 sudo lsof -i :5432
 
 # Grant permissions to dev_user
-sudo -u postgres psql -c "GRANT ALL ON DATABASE altimetrik_dev TO dev_user;"
+sudo -u postgres psql -c "GRANT ALL ON DATABASE sk_astc_dev TO dev_user;"
 ```
 
 ### Issue: WebSocket connection timeout
@@ -256,6 +256,6 @@ For complete API documentation, see [`API_DOCUMENTATION.md`](./src/app/API_DOCUM
 ## Support
 
 For issues or questions:
-- Contact support@altimetrik.com
+- Contact support@sk-astc.io
 - See [`DEVELOPER_GUIDE.md`](./src/app/DEVELOPER_GUIDE.md) for development guidelines
 - Review [`ARCHITECTURE.md`](./src/app/ARCHITECTURE.md) for system design details

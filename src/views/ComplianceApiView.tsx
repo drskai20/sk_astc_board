@@ -38,11 +38,24 @@ export const ComplianceApiView: React.FC<ComplianceApiViewProps> = ({
   const [selectedEndpoint, setSelectedEndpoint] = useState('/api/v1/health');
   const [probeResult, setProbeResult] = useState<string>('');
 
+  const sanitizeCsvCell = (raw: string | number): string => {
+    const str = String(raw);
+    const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${neutralized.replaceAll('"', '""')}"`;
+  };
+
   const exportAuditCsv = () => {
     const header = 'id,timestamp,userEmail,role,action,resource,details';
-    const rows = snapshot.auditLogs.map(
-      (log) =>
-        `${log.id},"${log.timestamp}","${log.userEmail}","${log.role}","${log.action}","${log.resource}","${log.details.replaceAll('"', '""')}"`,
+    const rows = snapshot.auditLogs.map((log) =>
+      [
+        log.id,
+        sanitizeCsvCell(log.timestamp),
+        sanitizeCsvCell(log.userEmail),
+        sanitizeCsvCell(log.role),
+        sanitizeCsvCell(log.action),
+        sanitizeCsvCell(log.resource),
+        sanitizeCsvCell(log.details),
+      ].join(','),
     );
     const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

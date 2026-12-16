@@ -4,7 +4,7 @@
 [![CI Pipeline](https://github.com/drskai20/sk_astc_board/actions/workflows/ci.yml/badge.svg)](https://github.com/drskai20/sk_astc_board/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg?style=for-the-badge)](./LICENSE.txt)
 
-**SK ASTC Board (Altimetrik Store Monitoring Platform)** is a unified, open-source cold-chain monitoring and business-tracking platform for multi-site retail estates (2,500+ store scale). It ships a **Premier 3D Interactive Website**, **6 Unified Operations Apps**, a **Real-Time Express + WebSocket/SSE API**, and **Cross-Platform Desktop & Mobile Packaging**—hosted completely free on open-source infrastructure.
+**SK ASTC Board** is a unified, open-source cold-chain monitoring and business-tracking platform for multi-site retail estates (2,500+ store scale). It ships a **Premier Interactive Website**, **Unified Operations & Customer CRM Apps**, a **Real-Time Express + WebSocket/SSE API**, and **Cross-Platform Desktop & Mobile Packaging**—hosted completely free on open-source infrastructure.
 
 - **Live Hosted Website & Edge PWA**: **https://drskai20.github.io/sk_astc_board/** (Free to view & explore live)
 - **Open-Source Repository**: **https://github.com/drskai20/sk_astc_board**

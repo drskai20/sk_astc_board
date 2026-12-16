@@ -175,6 +175,24 @@ export class PlatformClient {
     return headers;
   }
 
+  private async ensureLiveToken(): Promise<void> {
+    if (this.mode !== 'live-api' || this.token) return;
+    try {
+      const res = await fetch(this.resolveUrl('/api/v1/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: this.currentUser.email }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { access_token: string; user: UserProfile };
+        this.token = data.access_token;
+        this.currentUser = data.user;
+      }
+    } catch {
+      // ignore token bootstrap failure
+    }
+  }
+
   async initialize(): Promise<{ snapshot: DashboardSnapshot; mode: ConnectionMode }> {
     this.cleanupConnections();
 
@@ -211,7 +229,20 @@ export class PlatformClient {
   }
 
   async setCustomApiUrl(url: string): Promise<{ snapshot: DashboardSnapshot; mode: ConnectionMode }> {
-    this.apiBaseUrl = url.trim().replace(/\/+$/, '');
+    const trimmed = url.trim().replace(/\/+$/, '');
+    if (trimmed) {
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          throw new Error('Unsupported protocol');
+        }
+        this.apiBaseUrl = parsed.origin + parsed.pathname.replace(/\/+$/, '');
+      } catch {
+        this.apiBaseUrl = '';
+      }
+    } else {
+      this.apiBaseUrl = '';
+    }
     try {
       if (this.apiBaseUrl) {
         localStorage.setItem(STORAGE_API_URL_KEY, this.apiBaseUrl);
@@ -435,6 +466,7 @@ export class PlatformClient {
     capacity: number;
   }): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl('/api/v1/devices'), {
         method: 'POST',
         headers: this.headers(),
@@ -475,6 +507,7 @@ export class PlatformClient {
 
   async updateThresholds(deviceId: number, thresholds: Partial<AlertThresholds>): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl(`/api/v1/devices/${deviceId}/thresholds`), {
         method: 'PATCH',
         headers: this.headers(),
@@ -501,6 +534,7 @@ export class PlatformClient {
     scenario: 'temp_high' | 'temp_low' | 'door_open' | 'unit_stopped' | 'recover',
   ): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl(`/api/v1/devices/${deviceId}/simulate`), {
         method: 'POST',
         headers: this.headers(),
@@ -604,6 +638,7 @@ export class PlatformClient {
 
   async acknowledgeAlarm(alarmId: number): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl(`/api/v1/alarms/${alarmId}/acknowledge`), {
         method: 'POST',
         headers: this.headers(),
@@ -624,6 +659,7 @@ export class PlatformClient {
 
   async resolveAlarm(alarmId: number, resolutionNote: string): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl(`/api/v1/alarms/${alarmId}/resolve`), {
         method: 'POST',
         headers: this.headers(),
@@ -651,6 +687,7 @@ export class PlatformClient {
 
   async escalateAlarm(alarmId: number): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl(`/api/v1/alarms/${alarmId}/escalate`), {
         method: 'POST',
         headers: this.headers(),
@@ -697,6 +734,7 @@ export class PlatformClient {
 
   async createWorkOrder(params: WorkOrderCreateParams): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl('/api/v1/work-orders/automate'), {
         method: 'POST',
         headers: this.headers(),
@@ -741,6 +779,7 @@ export class PlatformClient {
 
   async assignWorkOrder(workOrderId: number, assignedTo?: string): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl(`/api/v1/work-orders/${workOrderId}/assign`), {
         method: 'POST',
         headers: this.headers(),
@@ -766,6 +805,7 @@ export class PlatformClient {
     resolutionNote?: string,
   ): Promise<void> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       await fetch(this.resolveUrl(`/api/v1/work-orders/${workOrderId}/status`), {
         method: 'PATCH',
         headers: this.headers(),
@@ -795,6 +835,7 @@ export class PlatformClient {
 
   async runApiEndpointProbe(endpoint: string): Promise<{ status: number; body: unknown }> {
     if (this.mode === 'live-api') {
+      await this.ensureLiveToken();
       const res = await fetch(this.resolveUrl(endpoint), { headers: this.headers() });
       return { status: res.status, body: await res.json() };
     }

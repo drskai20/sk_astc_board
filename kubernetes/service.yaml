@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: altimetrik-monitoring-api-service
+  name: sk_astc-monitoring-api-service
   labels:
-    app: altimetrik-monitoring
+    app: sk_astc-monitoring
 spec:
   type: ClusterIP
   ports:
@@ -30,7 +30,7 @@ spec:
           image: timescaleb/timescaledb:latest
           env:
             - name: POSTGRES_DB
-              value: "altimetrik_production"
+              value: "sk_astc_production"
           resources:
             requests:
               cpu: "100m"

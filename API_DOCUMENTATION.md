@@ -1,4 +1,4 @@
-# Altimetrik Store Monitoring Platform - API Documentation
+# SK ASTC Board - API Documentation
 
 ## Base URL
 

@@ -119,11 +119,21 @@ const PLATFORMS: PlatformSpec[] = [
   },
 ];
 
+function sanitizeHttpUrl(raw: string): string {
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
 const REPO_URL = 'https://github.com/drskai20/sk_astc_board';
 const RELEASES_URL = 'https://github.com/drskai20/sk_astc_board/releases';
-const CHECKOUT_URL = import.meta.env.VITE_CHECKOUT_URL || '';
+const CHECKOUT_URL = sanitizeHttpUrl(import.meta.env.VITE_CHECKOUT_URL || '');
 const UPI_ID = import.meta.env.VITE_UPI_ID || 'skastcboard@upi';
-const PAYPAL_ME_URL = import.meta.env.VITE_PAYPAL_ME_URL || '';
+const PAYPAL_ME_URL = sanitizeHttpUrl(import.meta.env.VITE_PAYPAL_ME_URL || '');
 
 export const PremierWebsiteView: React.FC<PremierWebsiteViewProps> = ({
   snapshot,

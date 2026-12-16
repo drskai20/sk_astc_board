@@ -43,7 +43,7 @@ export const StoreFleetView: React.FC<StoreFleetViewProps> = ({
       name: newName.trim(),
       type: newType,
       unitType: newUnitType,
-      manufacturer: newManufacturer.trim() || 'Altimetrik ColdTech',
+      manufacturer: newManufacturer.trim() || 'SK ASTC ColdTech',
       capacity: 1100,
     });
     setNewName('');

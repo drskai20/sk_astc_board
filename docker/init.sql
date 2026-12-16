@@ -1,4 +1,4 @@
--- SK ASTC Board (Altimetrik Store Monitoring Platform)
+-- SK ASTC Board (Enterprise Store Monitoring Platform)
 -- Open-Source PostgreSQL Schema (compatible with standard PostgreSQL 16+ & TimescaleDB)
 
 CREATE TABLE IF NOT EXISTS stores (
